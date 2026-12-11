@@ -33,18 +33,8 @@ jobs:
           JAR="$SDK/platforms/android-35/android.jar"
           mkdir -p build/assets build/classes build/dex build/res/drawable
           printf '%s' "$PLAYER_API_ORIGIN" > build/assets/player-origin.txt
-          python3 - <<'PY'
-          import base64, json, pathlib
-          src = pathlib.Path('index.html').read_text()
-          art = json.loads(pathlib.Path('art/sprites.json').read_text())
-          assert '/*__ART_BUNDLE__*/{}' in src
-          src = src.replace('/*__ART_BUNDLE__*/{}',json.dumps(art,separators=(',',':')),1)
-          pathlib.Path('build/assets/index.html').write_text(src)
-          pathlib.Path('build/res/drawable-nodpi').mkdir(parents=True,exist_ok=True)
-          pathlib.Path('build/res/drawable-nodpi/app_icon.png').write_bytes(base64.b64decode(json.loads(pathlib.Path('art/launcher.json').read_text())['png'],validate=True))
-          PY
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="15" android:versionName="1.0.8">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="16" android:versionName="1.0.9">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
@@ -55,6 +45,20 @@ jobs:
             </application>
           </manifest>
           EOF
+          python3 - <<'PY'
+          import base64, json, pathlib
+          src = pathlib.Path('index.html').read_text()
+          from xml.etree import ElementTree
+          manifest = ElementTree.parse('build/AndroidManifest.xml').getroot()
+          version = manifest.attrib['{http://schemas.android.com/apk/res/android}versionName']
+          src = src.replace('<!--ANDROID_VERSION-->', ' · VV ' + version)
+          art = json.loads(pathlib.Path('art/sprites.json').read_text())
+          assert '/*__ART_BUNDLE__*/{}' in src
+          src = src.replace('/*__ART_BUNDLE__*/{}',json.dumps(art,separators=(',',':')),1)
+          pathlib.Path('build/assets/index.html').write_text(src)
+          pathlib.Path('build/res/drawable-nodpi').mkdir(parents=True,exist_ok=True)
+          pathlib.Path('build/res/drawable-nodpi/app_icon.png').write_bytes(base64.b64decode(json.loads(pathlib.Path('art/launcher.json').read_text())['png'],validate=True))
+          PY
           cat > build/MainActivity.java <<'EOF'
           package com.morphies.miniarena;
           import android.app.Activity;
@@ -124,7 +128,7 @@ jobs:
           mv build/module/AndroidManifest.xml build/module/manifest/
           cp build/dex/classes.dex build/module/dex/
           (cd build/module && zip -q -r ../base.zip .)
-          java -jar build/bundletool.jar build-bundle --modules=build/base.zip --output=build/MORPHIES-VV-1.0.8.aab
+          java -jar build/bundletool.jar build-bundle --modules=build/base.zip --output=build/MORPHIES-VV-1.0.9.aab
           umask 077
           trap 'rm -f build/signing.p12' EXIT
           python3 - <<'PY'
@@ -136,24 +140,24 @@ jobs:
           export KS_PASS="$(python3 -c 'import json, os; print(json.loads(os.environ["SIGNING_CONFIG"])["password"])')"
           echo "::add-mask::$KS_PASS"
           unset SIGNING_CONFIG
-          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.8.apk build/aligned.apk
-          jarsigner -keystore build/signing.p12 -storepass:env KS_PASS -keypass:env KS_PASS build/MORPHIES-VV-1.0.8.aab game-release
-          jarsigner -verify build/MORPHIES-VV-1.0.8.aab
-          java -jar build/bundletool.jar validate --bundle=build/MORPHIES-VV-1.0.8.aab
+          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.9.apk build/aligned.apk
+          jarsigner -keystore build/signing.p12 -storepass:env KS_PASS -keypass:env KS_PASS build/MORPHIES-VV-1.0.9.aab game-release
+          jarsigner -verify build/MORPHIES-VV-1.0.9.aab
+          java -jar build/bundletool.jar validate --bundle=build/MORPHIES-VV-1.0.9.aab
           unset KS_PASS
-          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.8.apk | tee build/cert-check.txt
+          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.9.apk | tee build/cert-check.txt
           grep -Fqi 'certificate SHA-256 digest: a4acf0e65a1de09559ad5967261f21f33e460d682a4c5c933bed30a0c3985419' build/cert-check.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-Android-VV-1.0.8
-          path: build/MORPHIES-VV-1.0.8.apk
+          name: MORPHIES-Android-VV-1.0.9
+          path: build/MORPHIES-VV-1.0.9.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-VV-1.0.8-Play
-          path: build/MORPHIES-VV-1.0.8.aab
+          name: MORPHIES-VV-1.0.9-Play
+          path: build/MORPHIES-VV-1.0.9.aab
       - name: Publish direct APK for testing
-        if: github.ref == 'refs/heads/codex/morphies-1.0.8-journal'
+        if: github.ref == 'refs/heads/codex/morphies-1.0.9-journal'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-1.0.8-${{ github.run_id }}" "build/MORPHIES-VV-1.0.8.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.8 Android test" --notes "Verifica dei dati di eroe e campagna prima del ripristino. La beta attuale funziona con progressi locali." --prerelease
+          gh release create "android-1.0.9-${{ github.run_id }}" "build/MORPHIES-VV-1.0.9.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.9 Android test" --notes "Versione corretta nelle schermate di gioco. Preparati cambio password e controllo della copia online prima del ripristino. La beta attuale funziona con progressi locali." --prerelease
