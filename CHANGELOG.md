@@ -1,0 +1,15 @@
+# Morphies 1.0.5 · build 12
+
+## Comandi di movimento
+
+Gli spostamenti obliqui lunghi seguono la direzione del dito. Il joystick limita la velocità sulla distanza dal centro. Per esempio, un gesto di 95 unità verso destra e 45 verso il basso mantiene un angolo di 25,3° anche a velocità massima. Prima produceva un angolo di 45°. Gli spostamenti brevi conservano la risposta proporzionale.
+
+## Prove
+
+La prova locale su Edge usa la stessa pagina con le immagini incorporate nell’APK. Ha verificato cinque gesti touch, camminata, pausa e ripresa, sei abbinamenti fra armi e compagni, registrazione delle evoluzioni, caricamento della campagna precedente e disposizione del diario a 320 × 568 e 390 × 844. Tutte le sei simulazioni hanno registrato un’evoluzione e sono terminate con una sconfitta. Immagini della prova in outputs/morphies-105-arena.png e outputs/morphies-105-diario.png.
+
+## Android
+
+APK locale in outputs/MORPHIES-1.0.5-prova.apk. Identificativo com.morphies.miniarena.prova e firma di sviluppo per installazione accanto alla 1.0.4 ufficiale. I progressi delle due app sono indipendenti. Firma APK v1, v2 e v3, allineamento e corrispondenza del contenuto di gioco verificati. SHA-256 5383F48C59EE118AC30CA441005B3CA361E6FF6E9CB765A711E4A658526A568B.
+
+Installazione riuscita su Android 15 emulato e attività avviata in primo piano. Le prove touch e le sei battaglie sono state eseguite nel browser sul contenuto esatto dell’APK.

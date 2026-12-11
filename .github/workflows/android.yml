@@ -18,6 +18,7 @@ jobs:
           java-version: '17'
       - name: Build standalone WebView APK
         env:
+          PLAYER_API_ORIGIN: ${{ vars.PLAYER_API_ORIGIN }}
           SIGNING_CONFIG: ${{ secrets.ANDROID_SIGNING_CONFIG }}
         shell: bash
         run: |
@@ -31,6 +32,7 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           JAR="$SDK/platforms/android-35/android.jar"
           mkdir -p build/assets build/classes build/dex build/res/drawable
+          printf '%s' "$PLAYER_API_ORIGIN" > build/assets/player-origin.txt
           python3 - <<'PY'
           import base64, json, pathlib
           src = pathlib.Path('index.html').read_text()
@@ -42,8 +44,9 @@ jobs:
           pathlib.Path('build/res/drawable-nodpi/app_icon.png').write_bytes(base64.b64decode(json.loads(pathlib.Path('art/launcher.json').read_text())['png'],validate=True))
           PY
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="11" android:versionName="1.0.4">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="12" android:versionName="1.0.5">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+            <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
             <application android:label="MORPHIES" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:icon="@drawable/app_icon" android:roundIcon="@drawable/app_icon">
               <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
@@ -61,10 +64,30 @@ jobs:
           import android.view.View;
           public class MainActivity extends Activity {
             WebView game;
+            PlayerTransport players;
+            @Override protected void onDestroy(){if(players!=null)players.close();super.onDestroy();}
             @Override public void onCreate(Bundle state) {
               super.onCreate(state);
               game = new WebView(this);
-              game.setWebViewClient(new WebViewClient());
+              game.setWebChromeClient(new android.webkit.WebChromeClient(){
+                private boolean dialog(String message, android.webkit.JsResult result, boolean confirm){
+                  if(isFinishing() || isDestroyed()){result.cancel();return true;}
+                  android.app.AlertDialog.Builder box=new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Morphies").setMessage(message)
+                    .setPositiveButton(confirm?"Conferma":"Ho capito",(d,which)->result.confirm())
+                    .setOnCancelListener(d->result.cancel());
+                  if(confirm)box.setNegativeButton("Annulla",(d,which)->result.cancel());
+                  box.show();
+                  return true;
+                }
+                @Override public boolean onJsAlert(WebView view,String url,String message,android.webkit.JsResult result){
+                  return dialog(message,result,false);
+                }
+                @Override public boolean onJsConfirm(WebView view,String url,String message,android.webkit.JsResult result){
+                  return dialog(message,result,true);
+                }
+              });
+              game.setWebViewClient(new WebViewClient(){ @Override public boolean shouldOverrideUrlLoading(WebView view,String url){return true;} });
               game.getSettings().setJavaScriptEnabled(true);
               game.getSettings().setDomStorageEnabled(true);
               game.getSettings().setAllowFileAccess(true);
@@ -72,6 +95,13 @@ jobs:
               game.getSettings().setMediaPlaybackRequiresUserGesture(true);
               setContentView(game);
               getWindow().getDecorView().setSystemUiVisibility(5894);
+              try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("player-origin.txt")))){
+                String value=reader.readLine();
+                if(value!=null && value.matches("https://[a-zA-Z0-9.-]+(:[0-9]+)?")){
+                  players=new PlayerTransport(game,new java.net.URL(value));
+                  game.addJavascriptInterface(players,"MorphiesPlayers");
+                }
+              }catch(java.io.IOException ignored){}
               game.loadUrl("file:///android_asset/index.html");
             }
             @Override public void onBackPressed(){game.evaluateJavascript("typeof androidBack === 'function' && androidBack()",v->{if(!"true".equals(v))finish();});}
@@ -80,8 +110,8 @@ jobs:
           }
           EOF
           node -e 'const fs=require("fs"),vm=require("vm"); const h=fs.readFileSync("build/assets/index.html","utf8"); for(const x of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(x[1]);'
-          javac -source 8 -target 8 -classpath "$JAR" -d build/classes build/MainActivity.java
-          "$BT/d8" --lib "$JAR" --min-api 23 --output build/dex build/classes/com/morphies/miniarena/MainActivity.class
+          javac -source 8 -target 8 -classpath "$JAR" -d build/classes build/MainActivity.java PlayerTransport.java
+          "$BT/d8" --lib "$JAR" --min-api 23 --output build/dex build/classes/com/morphies/miniarena/*.class
           "$BT/aapt2" compile --dir build/res -o build/resources.zip
           "$BT/aapt2" link -I "$JAR" --manifest build/AndroidManifest.xml -A build/assets -o build/unsigned.apk build/resources.zip
           (cd build/dex && zip -j ../unsigned.apk classes.dex)
@@ -97,17 +127,17 @@ jobs:
           export KS_PASS="$(python3 -c 'import json, os; print(json.loads(os.environ["SIGNING_CONFIG"])["password"])')"
           echo "::add-mask::$KS_PASS"
           unset SIGNING_CONFIG
-          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.4.apk build/aligned.apk
+          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.5.apk build/aligned.apk
           unset KS_PASS
-          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.4.apk | tee build/cert-check.txt
+          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.5.apk | tee build/cert-check.txt
           grep -Fqi 'certificate SHA-256 digest: a4acf0e65a1de09559ad5967261f21f33e460d682a4c5c933bed30a0c3985419' build/cert-check.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-Android-VV-1.0.4
-          path: build/MORPHIES-VV-1.0.4.apk
+          name: MORPHIES-Android-VV-1.0.5
+          path: build/MORPHIES-VV-1.0.5.apk
       - name: Publish direct APK for testing
-        if: github.ref == 'refs/heads/codex/morphies-1.0.4-journal'
+        if: github.ref == 'refs/heads/codex/morphies-1.0.5-journal'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-1.0.4-${{ github.run_id }}" "build/MORPHIES-VV-1.0.4.apk" --title "MORPHIES 1.0.4 Android test" --notes "Illustrated visual update. Persistent signing certificate checked. Not a Google Play release." --prerelease
+          gh release create "android-1.0.5-${{ github.run_id }}" "build/MORPHIES-VV-1.0.5.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.5 Android test" --notes "Beta Android per la prova tra amici. Atlas può sbloccare Luce di lucciola e Luce di luna con i materiali delle arene. Include il diario dei legami e il joystick aggiornato." --prerelease
