@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- VV 1.0.5: hub, named arenas, enemy behaviors, mastery and hero progression. Previous releases VV 0. -->
+<!-- VV 1.0.6: hub, named arenas, enemy behaviors, mastery and hero progression. Previous releases VV 0. -->
 <!-- CHANGELOG V0.5-alpha.1: build-specific weapon, companion and Soul Link cards; 5 upgrade choices; previous V0.4-alpha.1 (2026-11-25)
 Illustrated Atlas, elemental Morphies, enemies and forest boss; reference-style garden arena and natural UI; illustrated skill icons; boss warnings and phase feedback; persistent save keys and all six evolution behaviors preserved.
 Previous: V0.3-alpha.1 (2026-11-24)
@@ -24,10 +24,10 @@ C/D/E/F/G deferred. Ranged damage hook available, no ranged enemies yet. Balance
 .bond-art{position:relative;display:grid;place-items:center;width:clamp(44px,8vh,73px);aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse,var(--element),transparent 72%)}.bond-art>img,.bond-art>svg{width:90%;height:90%;object-fit:contain}.bond-art i{position:absolute;right:-8%;bottom:0;width:42%;line-height:0}.bond-art i svg{width:100%}.bond-card small,.bond-state{font-size:11px}.bond-card strong{font-size:clamp(12px,3.2vw,17px)}.bond-state{color:#52615e}.bond-card[data-found=true] .bond-state{color:#775515}.journal-grid+button{flex-shrink:0}
 #rDiscovery{border-radius:12px;background:#f5e6b6;color:#634c29;padding:8px}
 </style></head><body><main id="app"><canvas id="arena" width="420" height="700" aria-label="Arena di combattimento"></canvas><div id="hud"><div class="hrow"><span class="pill" id="timer">01:30</span><span class="pill" id="kills">KO 0</span><span class="pill" id="linkState">LINK ◇</span><button id="pauseBtn" aria-label="Pausa">Ⅱ</button></div><div class="bar"><i id="hp"></i></div><div class="sub"><span id="hpText">100/100 HP</span><span id="lvl">LV 1</span></div><div class="bar xp"><i id="xp"></i></div><div class="sub"><span id="xpText">Esperienza</span><span id="wave">Ondata 1</span></div><div id="bossName" class="boss-name">ROOTMAW</div><div class="bar" id="bossbar"><i id="bossHp"></i></div></div><div id="toast" class="toast"></div>
-<section class="screen" id="hub"><div class="eyebrow">MORPHIA · VV 1.0.5</div><div class="logo">MORPHIES</div><div id="hubArt" class="hubArt"></div><div class="hubPanel"><h2>ATLAS</h2><p id="heroRank"></p><div class="hubMeter"><i id="heroMeter"></i></div><p id="hubStats"></p><button class="big" id="prepare">PREPARA BATTAGLIA</button></div><div class="hubNav"><button id="arenaNav">Campagna</button><button id="petNav">Morphies</button><button id="arsenalNav">Arsenale</button><button id="heroNav">Eroe</button><button id="challengeNav">Traguardi</button><button id="optionsNav">Impostazioni</button></div><button id="journalNav" class="journal-entry"></button><div id="hubCampaign" class="hubCampaign"></div><p class="fine">Small creatures. Infinite power. · VV 1.0.5</p></section><section class="screen" id="library" hidden><div class="panel"><h2 id="libraryTitle"></h2><p id="libraryDesc"></p><div id="libraryBody"></div><button class="big" id="libraryBack">Torna alla base</button></div></section><section class="screen" id="home"><div class="eyebrow">MINI ARENA • VV 1.0.5</div><div class="logo">MORPHIES</div><div class="menuhero" id="heroArt" style="display:flex;align-items:center;justify-content:center;gap:5px"></div><p style="text-align:center">Small creatures. Infinite power.</p><button id="prepBack" class="minor">Torna alla base</button><div id="arenaCurrent" class="label"></div><div id="arenaPicker" class="arenaPicker"></div><div class="label">01 / SCEGLI L'ARMA</div><div id="weapons" class="options two"></div><div class="label">02 / SCEGLI IL MORPHIE</div><div id="pets" class="options"></div><div id="fusionPreview" class="fusionPreview" aria-live="polite"></div><div class="label">03 / DURATA DELLA MISSIONE</div><div class="mode"><button class="minor" id="short" aria-pressed="true">90 secondi</button><button class="minor" id="long" aria-pressed="false">180 secondi</button></div><div class="meta"><span id="coins">◆ 0 materiali</span><button class="minor" id="upgrade">Potenzia ATLAS</button></div><p class="fine" id="upgradeInfo"></p><div class="settings" id="settingsHome"></div><button class="big" id="start">ENTRA NELL'ARENA</button><p class="fine">Trascina un dito per muoverti • PC: WASD / frecce<br>Attacchi automatici • Nessuna pubblicità</p></section>
+<section class="screen" id="hub"><div class="eyebrow">MORPHIA · VV 1.0.6</div><div class="logo">MORPHIES</div><div id="hubArt" class="hubArt"></div><div class="hubPanel"><h2>ATLAS</h2><p id="heroRank"></p><div class="hubMeter"><i id="heroMeter"></i></div><p id="hubStats"></p><button class="big" id="prepare">PREPARA BATTAGLIA</button></div><div class="hubNav"><button id="arenaNav">Campagna</button><button id="petNav">Morphies</button><button id="arsenalNav">Arsenale</button><button id="heroNav">Eroe</button><button id="challengeNav">Traguardi</button><button id="optionsNav">Impostazioni</button></div><button id="journalNav" class="journal-entry"></button><div id="hubCampaign" class="hubCampaign"></div><p class="fine">Small creatures. Infinite power. · VV 1.0.6</p></section><section class="screen" id="library" hidden><div class="panel"><h2 id="libraryTitle"></h2><p id="libraryDesc"></p><div id="libraryBody"></div><button class="big" id="libraryBack">Torna alla base</button></div></section><section class="screen" id="home"><div class="eyebrow">MINI ARENA • VV 1.0.6</div><div class="logo">MORPHIES</div><div class="menuhero" id="heroArt" style="display:flex;align-items:center;justify-content:center;gap:5px"></div><p style="text-align:center">Small creatures. Infinite power.</p><button id="prepBack" class="minor">Torna alla base</button><div id="arenaCurrent" class="label"></div><div id="arenaPicker" class="arenaPicker"></div><div class="label">01 / SCEGLI L'ARMA</div><div id="weapons" class="options two"></div><div class="label">02 / SCEGLI IL MORPHIE</div><div id="pets" class="options"></div><div id="fusionPreview" class="fusionPreview" aria-live="polite"></div><div class="label">03 / DURATA DELLA MISSIONE</div><div class="mode"><button class="minor" id="short" aria-pressed="true">90 secondi</button><button class="minor" id="long" aria-pressed="false">180 secondi</button></div><div class="meta"><span id="coins">◆ 0 materiali</span><button class="minor" id="upgrade">Potenzia ATLAS</button></div><p class="fine" id="upgradeInfo"></p><div class="settings" id="settingsHome"></div><button class="big" id="start">ENTRA NELL'ARENA</button><p class="fine">Trascina un dito per muoverti • PC: WASD / frecce<br>Attacchi automatici • Nessuna pubblicità</p></section>
 <section class="screen overlay" id="choices" hidden><div class="panel"><div class="eyebrow" style="text-align:center" id="choiceLabel">LEVEL UP</div><h2 id="choiceTitle">Scegli un potere</h2><p id="choiceDesc">Il combattimento è in pausa.</p><div id="choiceList"></div></div></section>
 <section class="screen overlay" id="pause" hidden><div class="panel"><h2>In pausa</h2><div class="settings" id="settingsPause"></div><button class="big" id="resume">Riprendi</button><button class="minor" style="width:100%;margin-top:13px" id="quit">Torna al menu</button></div></section>
-<section class="screen overlay" id="result" hidden><div class="panel"><div class="eyebrow" style="text-align:center">FINE MISSIONE</div><h2 id="resultTitle"></h2><p id="resultDesc"></p><div class="resultstats"><div>Nemici KO<b id="rKills">0</b></div><div>Materiali<b id="rCoins">0</b></div><div>Tempo<b id="rTime">0</b></div><div>SOUL LINK<b id="rLink" style="font-size:13px">—</b></div></div><p id="rDiscovery" hidden></p><button class="big" id="again">RIGIOCA</button><button class="minor" style="width:100%;margin-top:13px" id="back">Torna alla base</button></div></section></main>
+<section class="screen overlay" id="result" hidden><div class="panel"><div class="eyebrow" style="text-align:center">FINE MISSIONE</div><h2 id="resultTitle"></h2><p id="resultDesc"></p><div class="resultstats"><div>Nemici KO<b id="rKills">0</b></div><div>Materiali<b id="rCoins">0</b></div><div>Tempo<b id="rTime">0</b></div><div>SOUL LINK<b id="rLink" style="font-size:13px">—</b></div></div><p id="rLives" hidden></p><p id="rDiscovery" hidden></p><button class="big" id="again">RIGIOCA</button><button class="minor" style="width:100%;margin-top:13px" id="back">Torna alla base</button></div></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), cv=$('arena'), c=cv.getContext('2d'), W=420,H=Math.max(650,Math.round(420*cv.clientHeight/Math.max(1,cv.clientWidth))), ink='#34434b';cv.width=W;cv.height=H;
@@ -73,10 +73,10 @@ function morphiesProfile(){
     }
     return response.json();
   }
-  function action(label,fn){
+  function action(label,fn,parent=panel){
     const button=document.createElement('button');button.textContent=label;button.className='minor';
     button.onclick=async()=>{button.disabled=true;try{await fn()}catch(error){status.textContent=error.message}finally{button.disabled=false}};
-    panel.append(button);
+    parent.append(button);
   }
   async function draw(){
     panel.replaceChildren();status.textContent='';panel.append(status);
@@ -92,6 +92,47 @@ function morphiesProfile(){
     }
     const cloud=await api('/progress/morphies');
     status.textContent=cloud.progress?'Copia online disponibile.':'Nessuna copia online.';
+    action('Amici e vite',async()=>{
+      const [friends,energy]=await Promise.all([api('/friends/morphies'),api('/lives/morphies')]);
+      panel.replaceChildren(status);
+      status.textContent='Vite: '+energy.lives+' / '+energy.capacity;
+      const search=document.createElement('input'),results=document.createElement('div');
+      search.placeholder='Nome di un giocatore';search.setAttribute('aria-label',search.placeholder);
+      panel.append(search);
+      action('Cerca giocatori',async()=>{
+        results.replaceChildren();
+        const prefix=search.value.trim();
+        if(prefix.length<3){status.textContent='Scrivi almeno tre caratteri.';return}
+        const found=await api('/friends/morphies/search','POST',{prefix});
+        if(!found.players.length){status.textContent='Nessun giocatore trovato.';return}
+        for(const peer of found.players){
+          if(peer.status==='available')action('Invita '+peer.name,async()=>{
+            await api('/friends/morphies/invite','POST',{name:peer.name});
+            results.replaceChildren();status.textContent='Invito inviato a '+peer.name+'.';
+          },results);
+          else{const row=document.createElement('p');row.textContent=peer.name+' · '+labels[peer.status];results.append(row)}
+        }
+      });
+      panel.append(results);
+      const labels={incoming:'Ti ha invitato',outgoing:'Invito inviato',friend:'Amico'};
+      for(const peer of friends.players){
+        const row=document.createElement('p');row.textContent=peer.name+' · '+labels[peer.status];panel.append(row);
+        if(peer.status==='incoming')action('Accetta '+peer.name,async()=>{
+          await api('/friends/morphies/accept','POST',{name:peer.name});await draw();status.textContent='Ora siete amici.';
+        });
+        if(peer.status==='friend')action('Dona una vita a '+peer.name,async()=>{
+          const balance=await api('/lives/morphies/give','POST',{name:peer.name,requestId:crypto.randomUUID()});
+          status.textContent='Vita donata a '+peer.name+'. Vite: '+balance.lives+' / '+balance.capacity;
+        });
+        const removeLabel={incoming:'Rifiuta invito di ',outgoing:'Ritira invito a ',friend:'Rimuovi dagli amici: '}[peer.status];
+        action(removeLabel+peer.name,async()=>{
+          if(peer.status==='friend'&&!confirm('Rimuovere '+peer.name+' dagli amici di Morphies?'))return;
+          await api('/friends/morphies/remove','POST',{name:peer.name});
+          await draw();status.textContent=peer.status==='friend'?'Amicizia rimossa.':'Invito chiuso.';
+        });
+      }
+      action('Torna al profilo',draw);
+    });
     action('Salva progressi online',async()=>{
       if(cloud.progress&&!confirm('Sostituire i progressi online di Morphies?'))return;
       await api('/progress/morphies','PUT',{version:cloud.version,progress:{schema:1,hero:save,campaign}});
@@ -182,7 +223,60 @@ function screen(id){for(let s of ['hub','library','home','choices','pause','resu
 $('short').onclick=()=>{duration=90;saveGear();renderHome()};$('long').onclick=()=>{duration=180;saveGear();renderHome()};$('upgrade').onclick=()=>{let price=10+save.level*5;if(save.level<5&&save.coins>=price){save.coins-=price;save.level++;persist();renderHome()}};
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function start(){unlockAudio();let max=100+save.level*5;arenaCache=null;g={t:0,x:210,y:375,hp:max,max,damage:1+save.level*.05,speed:150,rate:1,range:1,kills:0,xp:0,totalXp:0,lvl:1,picks:0,linked:false,weapon,pet,duration,spawn:0,projectiles:[],attack:0,petAttack:0,enemy:[],gems:[],fx:[],boss:null,bossSpawn:false,inv:0,px:185,py:393,dir:1,finished:false,numbers:[],particles:[],zones:[],swings:0,walk:0,swingAnim:0,moving:0,skills:{},bonus:[],stop:0,shake:0};keys={};mode='play';touch=null;screen(null);$('bossbar').style.display='none';$('bossName').style.display='none';$('toast').classList.remove('show');updateHud();last=performance.now()}
-$('start').onclick=start;$('again').onclick=start;$('back').onclick=home;$('quit').onclick=home;$('pauseBtn').onclick=()=>{if(mode==='play'){mode='pause';touch=null;keys={};screen('pause')}};$('resume').onclick=()=>{keys={};touch=null;mode='play';screen(null);last=performance.now()};
+let checkingEnergy=false;
+async function arenaEnergy(token,attempt){
+  const path='/lives/morphies'+(attempt?'/spend':'');
+  const response=await playerFetch(path,{method:attempt?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:attempt?JSON.stringify({requestId:attempt}):undefined});
+  if(!response.ok)throw Error('Impossibile aggiornare le vite. Riprova dal profilo.');
+  return response.json();
+}
+function guestEnergy(lossId=null){
+  const key='morphies-guest-lives-v1', now=Date.now(), interval=30*60000;
+  let state;
+  try{state=JSON.parse(localStorage.getItem(key))}catch{}
+  if(!state||!Number.isInteger(state.lives)||state.lives<0||state.lives>5||
+     (state.lives<5&&!Number.isFinite(state.nextAt)))state={lives:5,nextAt:null,lastLoss:null};
+  if(state.lives<5&&now>=state.nextAt){
+    const gained=1+Math.floor((now-state.nextAt)/interval);
+    state.lives=Math.min(5,state.lives+gained);
+    state.nextAt=state.lives===5?null:state.nextAt+gained*interval;
+  }
+  if(lossId&&state.lastLoss!==lossId&&state.lives>0){
+    if(state.lives===5)state.nextAt=now+interval;
+    state.lives--;
+    state.lastLoss=lossId;
+  }
+  localStorage.setItem(key,JSON.stringify(state));
+  return state;
+}
+async function enterArena(){
+  if(checkingEnergy)return;
+  const token=sessionStorage.getItem('morphies-account-session');
+  if(!token){
+    const energy=guestEnergy();
+    if(!energy.lives){alert('Vite esaurite. Prossima vita tra '+Math.max(1,Math.ceil((energy.nextAt-Date.now())/60000))+' min.');return}
+    start();g.lifeAttempt=crypto.randomUUID();return;
+  }
+  checkingEnergy=true;
+  try{
+    const key='morphies-loss-'+token;
+    const pending=sessionStorage.getItem(key);
+    const energy=await arenaEnergy(token,pending);
+    if(pending)sessionStorage.removeItem(key);
+    if(!energy.lives){alert('Vite esaurite. La prossima vita torna alle '+new Date(energy.nextAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.');return}
+    start();g.lifeAttempt=crypto.randomUUID();g.lifeOwner=token;
+  }catch(error){alert(error.message)}finally{checkingEnergy=false}
+}
+function recordArenaLoss(run){
+  if(!run.lifeAttempt)return;
+  if(!run.lifeOwner){guestEnergy(run.lifeAttempt);return}
+  const key='morphies-loss-'+run.lifeOwner;
+  sessionStorage.setItem(key,run.lifeAttempt);
+  arenaEnergy(run.lifeOwner,run.lifeAttempt).then(()=>{
+    if(sessionStorage.getItem(key)===run.lifeAttempt)sessionStorage.removeItem(key)
+  }).catch(()=>{});
+}
+$('start').onclick=enterArena;$('again').onclick=enterArena;$('back').onclick=home;$('quit').onclick=home;$('pauseBtn').onclick=()=>{if(mode==='play'){mode='pause';touch=null;keys={};screen('pause')}};$('resume').onclick=()=>{keys={};touch=null;mode='play';screen(null);last=performance.now()};
 function toast(txt){$('toast').textContent=txt;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),1500)}
 function skillIcon(i){if(i==='⚔')return weaponSvg(g.weapon);const paths={ '✦':'<path d="M24 3L30 16 45 24 30 30 24 45 18 30 3 24 18 16Z" fill="#b5a0e6"/><path d="M24 10V35" stroke="#fff2db"/>','↯':'<path d="M28 3L9 27H23L18 45 39 20H26Z" fill="#ffd36e"/>','♥':'<path d="M24 42C-4 25 4 6 16 8Q22 8 24 14Q27 8 34 8C47 6 51 25 24 42Z" fill="#ef8e84"/>','➤':'<path d="M4 15H23V6L45 24 23 42V33H4Z" fill="#80c7eb"/>'};return '<svg viewBox="0 0 48 48" stroke="#493c37" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">'+(paths[i]||paths['✦'])+'</svg>'}
 const SKILL_THRESHOLDS=[8,13,18,22,27],SKILL_DEADLINES=[.12,.27,.43,.58,.69];
@@ -216,7 +310,7 @@ if(!g.linked&&g.picks>=2){return [add('fusion',LINKS[g.weapon][p],LINKDESC[g.wea
 let out=[...available(weapon).slice(0,1),...available(pet).slice(0,1)];if(g.linked&&!learned.linkPlus)out.unshift(link);for(let x of available([...weapon,...pet,...support]))if(out.length<3&&!out.some(o=>o.id===x.id))out.push(x);return out.slice(0,3);
 }
 function choose(){sound('level');vibrate(25);keys={};mode='choice';touch=null;screen('choices');const opts=skillCards(),fusion=!g.linked&&g.picks>=2;$('choiceLabel').textContent=fusion?'EVOLUZIONE ELEMENTALE':'LEVEL UP • '+(g.lvl+1);$('choiceTitle').textContent=fusion?'Attiva il SOUL LINK':'Costruisci la tua build';$('choiceDesc').textContent='Poteri specifici per la tua arma e il tuo Morphie.';$('choiceList').replaceChildren();opts.forEach(o=>{const b=document.createElement('button');b.className='pick'+(o.category==='SOUL LINK'?' link':'');b.innerHTML='<span class="ico">'+(o.i==='pet'?petSvg(g.pet):skillIcon(o.i))+'</span><span><small>'+o.category+'</small><strong>'+o.n+'</strong><small>'+o.d+'</small></span>';b.onclick=()=>{if(mode!=='choice')return;g.skills[o.id]=true;o.f();g.xp=Math.max(0,g.xp-SKILL_THRESHOLDS[g.picks]);g.picks++;g.lvl++;keys={};mode='play';screen(null);last=performance.now()};$('choiceList').appendChild(b)})}
-function finish(outcome){if(!g||g.finished)return;const win=outcome==='boss';$('rDiscovery').hidden=!g.discovery;$('rDiscovery').textContent=g.discovery?'Nuovo legame nel diario · '+LINKS[g.weapon][g.pet]:'';g.finished=true;sound(win?'win':'lose');let earned=Math.floor(g.kills/5)+Math.floor(g.t/20)+(win?12:0);campaign.runs++;campaign.wins+=win?1:0;campaign.xp+=Math.floor(g.kills/3)+Math.floor(g.t/10)+(win?25:0);campaign.pet[g.pet]=(campaign.pet[g.pet]||0)+1;campaign.weapon[g.weapon]=(campaign.weapon[g.weapon]||0)+1;keepCampaign();save.coins+=earned;save.best=Math.max(save.best,g.kills);persist();mode='result';touch=null;screen('result');$('resultTitle').textContent=win?'ARENA CONQUISTATA!':outcome==='timeout'?'TEMPO SCADUTO':'EROE SCONFITTO';$('resultDesc').textContent=win?'Il boss è stato sconfitto.':outcome==='timeout'?'Il boss è ancora in arena. I materiali ottenuti restano tuoi.':'Hai esaurito la salute. I materiali ottenuti restano tuoi.';$('rKills').textContent=g.kills;$('rCoins').textContent='+'+earned;$('rTime').textContent=Math.floor(g.t)+'s';$('rLink').textContent=g.linked?LINKS[g.weapon][g.pet]:'Non attivato'}
+function finish(outcome){if(!g||g.finished)return;const win=outcome==='boss';$('rDiscovery').hidden=!g.discovery;$('rDiscovery').textContent=g.discovery?'Nuovo legame nel diario · '+LINKS[g.weapon][g.pet]:'';g.finished=true;if(!win)recordArenaLoss(g);$('rLives').hidden=!!g.lifeOwner;if(!g.lifeOwner)$('rLives').textContent='Vite: '+guestEnergy().lives+' / 5';sound(win?'win':'lose');let earned=Math.floor(g.kills/5)+Math.floor(g.t/20)+(win?12:0);campaign.runs++;campaign.wins+=win?1:0;campaign.xp+=Math.floor(g.kills/3)+Math.floor(g.t/10)+(win?25:0);campaign.pet[g.pet]=(campaign.pet[g.pet]||0)+1;campaign.weapon[g.weapon]=(campaign.weapon[g.weapon]||0)+1;keepCampaign();save.coins+=earned;save.best=Math.max(save.best,g.kills);persist();mode='result';touch=null;screen('result');$('resultTitle').textContent=win?'ARENA CONQUISTATA!':outcome==='timeout'?'TEMPO SCADUTO':'EROE SCONFITTO';$('resultDesc').textContent=win?'Il boss è stato sconfitto.':outcome==='timeout'?'Il boss è ancora in arena. I materiali ottenuti restano tuoi.':'Hai esaurito la salute. I materiali ottenuti restano tuoi.';$('rKills').textContent=g.kills;$('rCoins').textContent='+'+earned;$('rTime').textContent=Math.floor(g.t)+'s';$('rLink').textContent=g.linked?LINKS[g.weapon][g.pet]:'Non attivato'}
 function fx(kind,x,y,r,color,life=.25,x2=0,y2=0){g.fx.push({kind,x,y,r,color,life,max:life,x2,y2})}
 function spawn(type){const side=Math.floor(Math.random()*4);let x=side===0?18:side===1?W-18:rnd(24,W-24),y=side===2?118:side===3?H-48:rnd(120,H-45);if(Math.hypot(x-g.x,y-g.y)<95){x=g.x<W/2?W-18:18;y=rnd(125,H-45)}let a=ENEMIES[type];let scale=(1+.45*g.t/g.duration)*arenaDef().hp;g.enemy.push({x,y,type,hp:a[0]*scale,max:a[0]*scale,speed:a[1],r:a[2],hit:a[3],slow:0,burn:0,flash:0,dead:false,cooldown:1+Math.random()*2,wind:0})}
 function spawnBoss(){let b={x:210,y:140,type:3,hp:220,max:220,speed:40,r:26,hit:23,slow:0,burn:0,flash:0,dead:false,phase:1,windup:0,castDelay:2.4,targetX:210,targetY:140,castR:42};g.boss=b;g.enemy.push(b);g.bossSpawn=true;$('bossbar').style.display='block';$('bossName').style.display='block';toast('ROOTMAW IN ARRIVO!');sound('boss');vibrate([45,35,45])}

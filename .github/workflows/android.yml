@@ -44,7 +44,7 @@ jobs:
           pathlib.Path('build/res/drawable-nodpi/app_icon.png').write_bytes(base64.b64decode(json.loads(pathlib.Path('art/launcher.json').read_text())['png'],validate=True))
           PY
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="12" android:versionName="1.0.5">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="13" android:versionName="1.0.6">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
@@ -127,17 +127,17 @@ jobs:
           export KS_PASS="$(python3 -c 'import json, os; print(json.loads(os.environ["SIGNING_CONFIG"])["password"])')"
           echo "::add-mask::$KS_PASS"
           unset SIGNING_CONFIG
-          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.5.apk build/aligned.apk
+          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.6.apk build/aligned.apk
           unset KS_PASS
-          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.5.apk | tee build/cert-check.txt
+          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.6.apk | tee build/cert-check.txt
           grep -Fqi 'certificate SHA-256 digest: a4acf0e65a1de09559ad5967261f21f33e460d682a4c5c933bed30a0c3985419' build/cert-check.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-Android-VV-1.0.5
-          path: build/MORPHIES-VV-1.0.5.apk
+          name: MORPHIES-Android-VV-1.0.6
+          path: build/MORPHIES-VV-1.0.6.apk
       - name: Publish direct APK for testing
-        if: github.ref == 'refs/heads/codex/morphies-1.0.5-journal'
+        if: github.ref == 'refs/heads/codex/morphies-1.0.6-journal'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-1.0.5-${{ github.run_id }}" "build/MORPHIES-VV-1.0.5.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.5 Android test" --notes "Beta Android per la prova tra amici. Atlas può sbloccare Luce di lucciola e Luce di luna con i materiali delle arene. Include il diario dei legami e il joystick aggiornato." --prerelease
+          gh release create "android-1.0.6-${{ github.run_id }}" "build/MORPHIES-VV-1.0.6.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.6 Android test" --notes "Cinque vite in arena anche per gli ospiti, con rigenerazione ogni 30 minuti. Il risultato mostra le vite rimaste. I materiali guadagnati restano disponibili dopo la sconfitta." --prerelease
