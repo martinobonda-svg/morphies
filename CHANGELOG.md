@@ -1,3 +1,7 @@
+# Morphies 1.0.10 · build 17
+
+Il riepilogo di fine missione mostra gli XP guadagnati, la distanza dal prossimo livello e le nuove arene disponibili. La beta distribuita salva i progressi sul telefono.
+
 # Morphies 1.0.9 - build 16
 
 La versione mostrata nella base e nella preparazione della battaglia deriva dal pacchetto Android. Il profilo include il cambio password e ricontrolla la versione della copia online alla conferma del ripristino. La beta distribuita usa i progressi locali.

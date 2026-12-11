@@ -5,6 +5,8 @@ on:
     paths:
       - 'index.html'
       - 'art/**'
+      - 'scripts/write-player-origin.mjs'
+      - 'PlayerTransport.java'
 permissions:
   contents: write
 jobs:
@@ -32,9 +34,9 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           JAR="$SDK/platforms/android-35/android.jar"
           mkdir -p build/assets build/classes build/dex build/res/drawable
-          printf '%s' "$PLAYER_API_ORIGIN" > build/assets/player-origin.txt
+          node scripts/write-player-origin.mjs build/assets/player-origin.txt
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="16" android:versionName="1.0.9">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="17" android:versionName="1.0.10">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
@@ -128,7 +130,7 @@ jobs:
           mv build/module/AndroidManifest.xml build/module/manifest/
           cp build/dex/classes.dex build/module/dex/
           (cd build/module && zip -q -r ../base.zip .)
-          java -jar build/bundletool.jar build-bundle --modules=build/base.zip --output=build/MORPHIES-VV-1.0.9.aab
+          java -jar build/bundletool.jar build-bundle --modules=build/base.zip --output=build/MORPHIES-VV-1.0.10.aab
           umask 077
           trap 'rm -f build/signing.p12' EXIT
           python3 - <<'PY'
@@ -140,24 +142,24 @@ jobs:
           export KS_PASS="$(python3 -c 'import json, os; print(json.loads(os.environ["SIGNING_CONFIG"])["password"])')"
           echo "::add-mask::$KS_PASS"
           unset SIGNING_CONFIG
-          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.9.apk build/aligned.apk
-          jarsigner -keystore build/signing.p12 -storepass:env KS_PASS -keypass:env KS_PASS build/MORPHIES-VV-1.0.9.aab game-release
-          jarsigner -verify build/MORPHIES-VV-1.0.9.aab
-          java -jar build/bundletool.jar validate --bundle=build/MORPHIES-VV-1.0.9.aab
+          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.10.apk build/aligned.apk
+          jarsigner -keystore build/signing.p12 -storepass:env KS_PASS -keypass:env KS_PASS build/MORPHIES-VV-1.0.10.aab game-release
+          jarsigner -verify build/MORPHIES-VV-1.0.10.aab
+          java -jar build/bundletool.jar validate --bundle=build/MORPHIES-VV-1.0.10.aab
           unset KS_PASS
-          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.9.apk | tee build/cert-check.txt
+          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.10.apk | tee build/cert-check.txt
           grep -Fqi 'certificate SHA-256 digest: a4acf0e65a1de09559ad5967261f21f33e460d682a4c5c933bed30a0c3985419' build/cert-check.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-Android-VV-1.0.9
-          path: build/MORPHIES-VV-1.0.9.apk
+          name: MORPHIES-Android-VV-1.0.10
+          path: build/MORPHIES-VV-1.0.10.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-VV-1.0.9-Play
-          path: build/MORPHIES-VV-1.0.9.aab
+          name: MORPHIES-VV-1.0.10-Play
+          path: build/MORPHIES-VV-1.0.10.aab
       - name: Publish direct APK for testing
-        if: github.ref == 'refs/heads/codex/morphies-1.0.9-journal'
+        if: github.ref == 'refs/heads/codex/morphies-1.0.10-journal'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-1.0.9-${{ github.run_id }}" "build/MORPHIES-VV-1.0.9.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.9 Android test" --notes "Versione corretta nelle schermate di gioco. Preparati cambio password e controllo della copia online prima del ripristino. La beta attuale funziona con progressi locali." --prerelease
+          gh release create "android-1.0.10-${{ github.run_id }}" "build/MORPHIES-VV-1.0.10.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.10 Android test" --notes "Fine missione con esperienza guadagnata, avanzamento di livello e arene sbloccate. La beta attuale funziona con progressi locali." --prerelease
