@@ -41,6 +41,11 @@ function finishCloudRestore(){
   localStorage.removeItem('morphies-restore-pending');
 }
 try{finishCloudRestore()}catch{}
+if (typeof window.MorphiesPlayers?.sessionHandle === 'function') {
+  const restored = window.MorphiesPlayers.sessionHandle();
+  if (restored) sessionStorage.setItem('morphies-account-session', restored);
+  else if (sessionStorage.getItem('morphies-account-session')?.startsWith('device.')) sessionStorage.removeItem('morphies-account-session');
+}
 const playerCalls=new Map();
 let playerRequestId=0;
 window.playerReply=(id,status,body)=>{
@@ -127,22 +132,34 @@ function morphiesProfile(){
         const removeLabel={incoming:'Rifiuta invito di ',outgoing:'Ritira invito a ',friend:'Rimuovi dagli amici: '}[peer.status];
         action(removeLabel+peer.name,async()=>{
           if(peer.status==='friend'&&!confirm('Rimuovere '+peer.name+' dagli amici di Morphies?'))return;
-          await api('/friends/morphies/remove','POST',{name:peer.name});
+          await api('/friends/morphies/remove','POST',{name:peer.name,expectedStatus:peer.status});
           await draw();status.textContent=peer.status==='friend'?'Amicizia rimossa.':'Invito chiuso.';
         });
       }
       action('Torna al profilo',draw);
     });
-    action('Salva progressi online',async()=>{
-      if(cloud.progress&&!confirm('Sostituire i progressi online di Morphies?'))return;
+    function reviewCopy(label, description, apply){
+      panel.replaceChildren(status);status.textContent=description;
+      for(const [where,hero,trip] of [['Su questo telefono',save,campaign],['Copia online',cloud.progress.hero,cloud.progress.campaign]]){
+        const line=document.createElement('p');
+        line.textContent=where+' · '+(hero?.coins??'—')+' monete · '+(trip?.xp??'—')+' XP · '+(trip?.wins??'—')+' vittorie';
+        panel.append(line);
+      }
+      action('Annulla',draw);action(label,apply);
+    }
+    async function upload(){
       await api('/progress/morphies','PUT',{version:cloud.version,progress:{schema:1,hero:save,campaign}});
       await draw();status.textContent='Progressi salvati online.';
-    });
+    }
+    action('Salva progressi online',()=>cloud.progress
+      ? reviewCopy('Sostituisci copia online','I progressi su questo telefono sostituiranno la copia online.',upload)
+      : upload());
     if(cloud.progress)action('Recupera progressi',()=>{
       const snapshot=cloud.progress;
       if(snapshot.schema!==1||!Number.isFinite(snapshot.hero?.coins)||!Number.isFinite(snapshot.campaign?.xp))throw Error('Copia non compatibile.');
-      if(!confirm('Sostituire eroe, equipaggiamento e progressi delle arene su questo dispositivo?'))return;
-      localStorage.setItem('morphies-restore-pending',JSON.stringify(snapshot));finishCloudRestore();location.reload();
+      reviewCopy('Usa i progressi online','La copia online sostituirà eroe, equipaggiamento e progressi su questo telefono.',()=>{
+        localStorage.setItem('morphies-restore-pending',JSON.stringify(snapshot));finishCloudRestore();location.reload();
+      });
     });
     action('Elimina account',()=>{
       panel.replaceChildren(status);
@@ -227,6 +244,7 @@ let checkingEnergy=false;
 async function arenaEnergy(token,attempt){
   const path='/lives/morphies'+(attempt?'/spend':'');
   const response=await playerFetch(path,{method:attempt?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:attempt?JSON.stringify({requestId:attempt}):undefined});
+  if(response.status===409 && attempt)return arenaEnergy(token);
   if(!response.ok)throw Error('Impossibile aggiornare le vite. Riprova dal profilo.');
   return response.json();
 }
@@ -259,22 +277,29 @@ async function enterArena(){
   }
   checkingEnergy=true;
   try{
-    const key='morphies-loss-'+token;
-    const pending=sessionStorage.getItem(key);
-    const energy=await arenaEnergy(token,pending);
-    if(pending)sessionStorage.removeItem(key);
+    let energy=await arenaEnergy(token);
+    if(!/^[a-f0-9]{64}$/.test(energy.accountId))throw Error('Profilo non disponibile. Riprova tra poco.');
+    const prefix='morphies-pending-loss/'+energy.accountId+'/';
+    const oldKey='morphies-loss-'+token;
+    const oldAttempt=sessionStorage.getItem(oldKey);
+    if(oldAttempt){
+      localStorage.setItem(prefix+oldAttempt,'1');
+      sessionStorage.removeItem(oldKey);
+    }
+    for(const key of Object.keys(localStorage).filter(key=>key.startsWith(prefix))){
+      energy=await arenaEnergy(token,key.slice(prefix.length));
+      localStorage.removeItem(key);
+    }
     if(!energy.lives){alert('Vite esaurite. La prossima vita torna alle '+new Date(energy.nextAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.');return}
-    start();g.lifeAttempt=crypto.randomUUID();g.lifeOwner=token;
+    start();g.lifeAttempt=crypto.randomUUID();g.lifeOwner=token;g.lifeAccount=energy.accountId;
   }catch(error){alert(error.message)}finally{checkingEnergy=false}
 }
 function recordArenaLoss(run){
   if(!run.lifeAttempt)return;
   if(!run.lifeOwner){guestEnergy(run.lifeAttempt);return}
-  const key='morphies-loss-'+run.lifeOwner;
-  sessionStorage.setItem(key,run.lifeAttempt);
-  arenaEnergy(run.lifeOwner,run.lifeAttempt).then(()=>{
-    if(sessionStorage.getItem(key)===run.lifeAttempt)sessionStorage.removeItem(key)
-  }).catch(()=>{});
+  const key='morphies-pending-loss/'+run.lifeAccount+'/'+run.lifeAttempt;
+  localStorage.setItem(key,'1');
+  arenaEnergy(run.lifeOwner,run.lifeAttempt).then(()=>localStorage.removeItem(key)).catch(()=>{});
 }
 $('start').onclick=enterArena;$('again').onclick=enterArena;$('back').onclick=home;$('quit').onclick=home;$('pauseBtn').onclick=()=>{if(mode==='play'){mode='pause';touch=null;keys={};screen('pause')}};$('resume').onclick=()=>{keys={};touch=null;mode='play';screen(null);last=performance.now()};
 function toast(txt){$('toast').textContent=txt;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),1500)}

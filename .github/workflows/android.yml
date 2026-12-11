@@ -44,7 +44,7 @@ jobs:
           pathlib.Path('build/res/drawable-nodpi/app_icon.png').write_bytes(base64.b64decode(json.loads(pathlib.Path('art/launcher.json').read_text())['png'],validate=True))
           PY
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="13" android:versionName="1.0.6">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.morphies.miniarena" android:versionCode="14" android:versionName="1.0.7">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
@@ -116,6 +116,15 @@ jobs:
           "$BT/aapt2" link -I "$JAR" --manifest build/AndroidManifest.xml -A build/assets -o build/unsigned.apk build/resources.zip
           (cd build/dex && zip -j ../unsigned.apk classes.dex)
           "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+          curl --fail --location --retry 3 -o build/bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  build/bundletool.jar" | sha256sum --check
+          "$BT/aapt2" link --proto-format -I "$JAR" --manifest build/AndroidManifest.xml -A build/assets -o build/module.apk build/resources.zip
+          mkdir -p build/module/manifest build/module/dex
+          unzip -q build/module.apk -d build/module
+          mv build/module/AndroidManifest.xml build/module/manifest/
+          cp build/dex/classes.dex build/module/dex/
+          (cd build/module && zip -q -r ../base.zip .)
+          java -jar build/bundletool.jar build-bundle --modules=build/base.zip --output=build/MORPHIES-VV-1.0.7.aab
           umask 077
           trap 'rm -f build/signing.p12' EXIT
           python3 - <<'PY'
@@ -127,17 +136,24 @@ jobs:
           export KS_PASS="$(python3 -c 'import json, os; print(json.loads(os.environ["SIGNING_CONFIG"])["password"])')"
           echo "::add-mask::$KS_PASS"
           unset SIGNING_CONFIG
-          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.6.apk build/aligned.apk
+          "$BT/apksigner" sign --ks build/signing.p12 --ks-key-alias game-release --ks-pass env:KS_PASS --key-pass env:KS_PASS --out build/MORPHIES-VV-1.0.7.apk build/aligned.apk
+          jarsigner -keystore build/signing.p12 -storepass:env KS_PASS -keypass:env KS_PASS build/MORPHIES-VV-1.0.7.aab game-release
+          jarsigner -verify build/MORPHIES-VV-1.0.7.aab
+          java -jar build/bundletool.jar validate --bundle=build/MORPHIES-VV-1.0.7.aab
           unset KS_PASS
-          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.6.apk | tee build/cert-check.txt
+          "$BT/apksigner" verify --verbose --print-certs build/MORPHIES-VV-1.0.7.apk | tee build/cert-check.txt
           grep -Fqi 'certificate SHA-256 digest: a4acf0e65a1de09559ad5967261f21f33e460d682a4c5c933bed30a0c3985419' build/cert-check.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MORPHIES-Android-VV-1.0.6
-          path: build/MORPHIES-VV-1.0.6.apk
+          name: MORPHIES-Android-VV-1.0.7
+          path: build/MORPHIES-VV-1.0.7.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MORPHIES-VV-1.0.7-Play
+          path: build/MORPHIES-VV-1.0.7.aab
       - name: Publish direct APK for testing
-        if: github.ref == 'refs/heads/codex/morphies-1.0.6-journal'
+        if: github.ref == 'refs/heads/codex/morphies-1.0.7-journal'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-1.0.6-${{ github.run_id }}" "build/MORPHIES-VV-1.0.6.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.6 Android test" --notes "Cinque vite in arena anche per gli ospiti, con rigenerazione ogni 30 minuti. Il risultato mostra le vite rimaste. I materiali guadagnati restano disponibili dopo la sconfitta." --prerelease
+          gh release create "android-1.0.7-${{ github.run_id }}" "build/MORPHIES-VV-1.0.7.apk" --target "${{ github.sha }}" --title "MORPHIES 1.0.7 Android test" --notes "Aggiornamento Android con gestione della sessione e dei progressi per il futuro collegamento online. La beta attuale funziona con progressi locali." --prerelease
