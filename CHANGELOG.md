@@ -1,3 +1,7 @@
+# Morphies 1.0.8 · build 15
+
+Il ripristino controlla monete, livello, record, progressi ed equipaggiamento prima di scrivere sul dispositivo. Una copia incompleta viene segnalata nel profilo. All'avvio, un ripristino pendente illeggibile viene scartato preservando la campagna locale. Il test con il servizio account locale ha verificato il recupero su un secondo archivio. La beta distribuita usa il salvataggio locale.
+
 # Morphies 1.0.5 · build 12
 
 ## Comandi di movimento

@@ -32,10 +32,29 @@ C/D/E/F/G deferred. Ranged damage hook available, no ranged enemies yet. Balance
 'use strict';
 const $=id=>document.getElementById(id), cv=$('arena'), c=cv.getContext('2d'), W=420,H=Math.max(650,Math.round(420*cv.clientHeight/Math.max(1,cv.clientWidth))), ink='#34434b';cv.width=W;cv.height=H;
 const WEAPONS=[{name:'Spada',desc:'Fendenti',color:'#76b9eb'},{name:'Lame orbitali',desc:'Protezione',color:'#b5a0e6'}], PETS=[{name:'IGNIS',desc:'Fuoco',color:'#f09b64'},{name:'FROST',desc:'Ghiaccio',color:'#75bee5'},{name:'VOLT',desc:'Fulmine',color:'#f6ce65'}], LINKS=[['Inferno Blade','Frozen Blade','Thunder Blade'],['Inferno Ring','Glacial Shield','Plasma Orbit']], LINKDESC=[['Fendente e terreno incendiato','Rallenta; ogni 3 colpi congela','Ogni 3 fendenti: fulmine a 3 bersagli'],['Lame incendiarie con esplosioni','Orbita pulsante, respinta e difesa a distanza','Archi tra le lame: colpiscono lungo il segmento']];
+function readableCampaign(snapshot){
+  const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  if(!record(snapshot)||snapshot.schema!==1||!record(snapshot.hero)||!record(snapshot.campaign))return false;
+  const {hero,campaign}=snapshot;
+  if(!count(hero.coins)||!count(hero.level)||hero.level>5||!count(hero.best))return false;
+  if(('auras' in hero&&!(Array.isArray(hero.auras)&&hero.auras.every(v=>typeof v==='string')))||
+    ('aura' in hero&&typeof hero.aura!=='string'))return false;
+  if(!['xp','wins','runs','arena'].every(k=>count(campaign[k]))||campaign.arena>=3)return false;
+  if(![[campaign.pet,3],[campaign.weapon,2]].every(([v,n])=>Array.isArray(v)&&v.length===n&&v.every(count)))return false;
+  if('links' in campaign&&!(Array.isArray(campaign.links)&&campaign.links.every(n=>count(n)&&n<6)))return false;
+  if('gear' in campaign){
+    const g=campaign.gear;
+    if(!record(g)||![0,1].includes(g.weapon)||![0,1,2].includes(g.pet)||![90,180].includes(g.duration))return false;
+  }
+  return true;
+}
 function finishCloudRestore(){
   const raw=localStorage.getItem('morphies-restore-pending');
   if(!raw)return;
-  const snapshot=JSON.parse(raw);
+  let snapshot;
+  try{snapshot=JSON.parse(raw)}catch{}
+  if(!readableCampaign(snapshot)){localStorage.removeItem('morphies-restore-pending');return}
   localStorage.setItem('riftborn-v01',JSON.stringify(snapshot.hero));
   localStorage.setItem('morphies-campaign-v101',JSON.stringify(snapshot.campaign));
   localStorage.removeItem('morphies-restore-pending');
@@ -96,7 +115,8 @@ function morphiesProfile(){
       return;
     }
     const cloud=await api('/progress/morphies');
-    status.textContent=cloud.progress?'Copia online disponibile.':'Nessuna copia online.';
+    const readable=readableCampaign(cloud.progress);
+    status.textContent=cloud.progress&&!readable?'Copia online incompatibile. Puoi sostituirla con i progressi su questo telefono.':cloud.progress?'Copia online disponibile.':'Nessuna copia online.';
     action('Amici e vite',async()=>{
       const [friends,energy]=await Promise.all([api('/friends/morphies'),api('/lives/morphies')]);
       panel.replaceChildren(status);
@@ -142,7 +162,7 @@ function morphiesProfile(){
       panel.replaceChildren(status);status.textContent=description;
       for(const [where,hero,trip] of [['Su questo telefono',save,campaign],['Copia online',cloud.progress.hero,cloud.progress.campaign]]){
         const line=document.createElement('p');
-        line.textContent=where+' · '+(hero?.coins??'—')+' monete · '+(trip?.xp??'—')+' XP · '+(trip?.wins??'—')+' vittorie';
+        line.textContent=where==='Copia online'&&!readable?'Copia online incompatibile':where+' · '+(hero?.coins??'—')+' monete · '+(trip?.xp??'—')+' XP · '+(trip?.wins??'—')+' vittorie';
         panel.append(line);
       }
       action('Annulla',draw);action(label,apply);
@@ -154,9 +174,8 @@ function morphiesProfile(){
     action('Salva progressi online',()=>cloud.progress
       ? reviewCopy('Sostituisci copia online','I progressi su questo telefono sostituiranno la copia online.',upload)
       : upload());
-    if(cloud.progress)action('Recupera progressi',()=>{
+    if(readable)action('Recupera progressi',()=>{
       const snapshot=cloud.progress;
-      if(snapshot.schema!==1||!Number.isFinite(snapshot.hero?.coins)||!Number.isFinite(snapshot.campaign?.xp))throw Error('Copia non compatibile.');
       reviewCopy('Usa i progressi online','La copia online sostituirà eroe, equipaggiamento e progressi su questo telefono.',()=>{
         localStorage.setItem('morphies-restore-pending',JSON.stringify(snapshot));finishCloudRestore();location.reload();
       });
